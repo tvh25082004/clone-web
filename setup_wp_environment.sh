@@ -10,23 +10,23 @@ echo "📡 Creating Docker network..."
 docker network create wpnet 2>/dev/null || echo "Network wpnet already exists"
 
 # Tạo source database container
-echo "🗄️ Creating source database container (wp-site6-db)..."
+echo "🗄️ Creating source database container (wp-real-source-db)..."
 docker run -d \
-  --name wp-site6-db \
+  --name wp-real-source-db \
   --network wpnet \
   -e MYSQL_ROOT_PASSWORD=rootpassword \
-  -e MYSQL_DATABASE=wordpress_site_6 \
+  -e MYSQL_DATABASE=wordpress_real_source \
   -e MYSQL_USER=wordpress \
   -e MYSQL_PASSWORD=wordpress \
   mysql:8
 
 # Tạo target database container  
-echo "🗄️ Creating target database container (wp-sitetest-db)..."
+echo "🗄️ Creating target database container (wp-real-target-db)..."
 docker run -d \
-  --name wp-sitetest-db \
+  --name wp-real-target-db \
   --network wpnet \
   -e MYSQL_ROOT_PASSWORD=rootpassword \
-  -e MYSQL_DATABASE=wordpress_site_test \
+  -e MYSQL_DATABASE=wordpress_real_target \
   -e MYSQL_USER=wordpress \
   -e MYSQL_PASSWORD=wordpress \
   mysql:8
@@ -36,29 +36,29 @@ echo "⏳ Waiting for databases to start..."
 sleep 30
 
 # Tạo source WordPress container
-echo "🌐 Creating source WordPress container (wp-site16)..."
+echo "🌐 Creating source WordPress container (wp-real-source)..."
 docker run -d \
-  --name wp-site16 \
+  --name wp-real-source \
   --network wpnet \
   -p 8080:80 \
-  -e WORDPRESS_DB_HOST=wp-site6-db:3306 \
-  -e WORDPRESS_DB_NAME=wordpress_site_6 \
+  -e WORDPRESS_DB_HOST=wp-real-source-db:3306 \
+  -e WORDPRESS_DB_NAME=wordpress_real_source \
   -e WORDPRESS_DB_USER=wordpress \
   -e WORDPRESS_DB_PASSWORD=wordpress \
-  -e WORDPRESS_TABLE_PREFIX=ffm_ \
+  -e WORDPRESS_TABLE_PREFIX=wp_ \
   wordpress:latest
 
 # Tạo target WordPress container
-echo "🌐 Creating target WordPress container (wp-sitetest)..."
+echo "🌐 Creating target WordPress container (wp-real-target)..."
 docker run -d \
-  --name wp-sitetest \
+  --name wp-real-target \
   --network wpnet \
   -p 8081:80 \
-  -e WORDPRESS_DB_HOST=wp-sitetest-db:3306 \
-  -e WORDPRESS_DB_NAME=wordpress_site_test \
+  -e WORDPRESS_DB_HOST=wp-real-target-db:3306 \
+  -e WORDPRESS_DB_NAME=wordpress_real_target \
   -e WORDPRESS_DB_USER=wordpress \
   -e WORDPRESS_DB_PASSWORD=wordpress \
-  -e WORDPRESS_TABLE_PREFIX=jtest_ \
+  -e WORDPRESS_TABLE_PREFIX=real_ \
   wordpress:latest
 
 # Chờ WordPress khởi động
@@ -67,14 +67,14 @@ sleep 60
 
 # Cài đặt WP-CLI cho target container
 echo "🔧 Installing WP-CLI in target container..."
-docker exec wp-sitetest bash -c "curl -O https://raw.githubusercontent.com/wp-cli/wp-cli/gh-pages/phar/wp-cli.phar && chmod +x wp-cli.phar && mv wp-cli.phar /usr/local/bin/wp"
+docker exec wp-real-target bash -c "curl -O https://raw.githubusercontent.com/wp-cli/wp-cli/gh-pages/phar/wp-cli.phar && chmod +x wp-cli.phar && mv wp-cli.phar /usr/local/bin/wp"
 
 echo "✅ WordPress environment setup complete!"
 echo ""
 echo "📋 Available containers:"
-echo "  - Source DB: wp-site6-db (wordpress_site_6)"
-echo "  - Target DB: wp-sitetest-db (wordpress_site_test)" 
-echo "  - Source WP: wp-site16 (http://localhost:8080)"
-echo "  - Target WP: wp-sitetest (http://localhost:8081)"
+echo "  - Source DB: wp-real-source-db (wordpress_real_source)"
+echo "  - Target DB: wp-real-target-db (wordpress_real_target)" 
+echo "  - Source WP: wp-real-source (http://localhost:8080)"
+echo "  - Target WP: wp-real-target (http://localhost:8081)"
 echo ""
 echo "🎯 You can now run: ./clone_tool_ver2.sh"

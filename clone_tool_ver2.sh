@@ -1,26 +1,26 @@
 #!/bin/bash
 
-# Source site
-SOURCE_DB_CONTAINER="wp-site6-db"
-SOURCE_WEB_CONTAINER="wp-site16"
-SOURCE_DB_NAME="wordpress_site_6"
+# Source site - Real WordPress site
+SOURCE_DB_CONTAINER="wp-real-source-db"
+SOURCE_WEB_CONTAINER="wp-real-source"
+SOURCE_DB_NAME="wordpress_real_source"
 SOURCE_DB_USER="wordpress"
 SOURCE_DB_PASS="wordpress"
 
-# Target site
-TARGET_DB_CONTAINER="wp-sitetest-db"
-TARGET_WEB_CONTAINER="wp-sitetest"
-TARGET_DB_NAME="wordpress_site_test"
+# Target site - Clone target
+TARGET_DB_CONTAINER="wp-real-target-db"
+TARGET_WEB_CONTAINER="wp-real-target"
+TARGET_DB_NAME="wordpress_real_target"
 TARGET_DB_USER="wordpress"
 TARGET_DB_PASS="wordpress"
 
 # Prefix
-SOURCE_PREFIX="ffm_"
-TARGET_PREFIX="jtest_"
+SOURCE_PREFIX="wp_"
+TARGET_PREFIX="real_"
 
-# Domain
-SOURCE_DOMAIN="fulfillmentmmoha.com"
-TARGET_DOMAIN="thedesignertotes.xyz"
+# Domain - Sử dụng domain thật để test
+SOURCE_DOMAIN="mycompany.com"
+TARGET_DOMAIN="mycompany-staging.com"
 
 # Others
 DOCKER_NETWORK="wpnet"
